@@ -83,6 +83,23 @@ test('Amazon.in search and add plant to cart', async ({ page, context }) => {
     // Wait for confirmation
     await page.waitForTimeout(3000);
     console.log('✓ Successfully clicked Add to Cart button');
+
+    // Navigate to the cart to verify the product is present
+    await page.goto('https://www.amazon.in/gp/cart/view.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(3000);
+
+    // Check if the product is present in the cart using correct selector
+    const cartItems = page.locator('div.sc-list-item, div[data-a-expander-name="cartItem"]');
+    const itemCount = await cartItems.count();
+    
+    console.log(`Total items in cart: ${itemCount}`);
+    
+    if (itemCount > 0) {
+      console.log('✓ Product successfully added to cart - verified in cart page');
+      expect(itemCount).toBeGreaterThan(0);
+    } else {
+      throw new Error('Product not found in the cart');
+    }
   } else {
     throw new Error('Add to Cart button not found on the product page');
   }
