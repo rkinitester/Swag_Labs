@@ -1,0 +1,15 @@
+﻿==========================================
+STEP 1: USER STORY - READY
+==========================================
+
+Task ID: 86d2yyf8w
+Task Name: Login
+Task URL: https://app.clickup.com/t/86d2yyf8w
+
+Description:
+Description:
+Go to https://saucedemo.com and login.
+
+Custom Fields:
+  - Automation : Need TestPlan (value: 0)
+

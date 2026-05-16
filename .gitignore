@@ -6,3 +6,17 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Local logs and tooling with embedded API tokens
+output.log
+confirm_clickup_task.ps1
+clickup_field_update_test.ps1
+extract_user_story.ps1
+fetch_automation_tasks.ps1
+fetch_clickup_tasks.ps1
+fetch_structure.ps1
+fetch_tasks_simple.ps1
+update_clickup_automation.ps1
+update_clickup_automation_v2.ps1
+update_clickup_automation_v3.ps1
+testplan-agent.ts

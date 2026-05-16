@@ -1,0 +1,3 @@
+﻿Fetching tasks from Project 1...
+Error: The remote server returned an error: (400) Bad Request.
+Details: {"err":"custom fields must be an array","ECODE":"ITEM_156"}

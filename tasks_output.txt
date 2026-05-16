@@ -1,0 +1,24 @@
+﻿Fetching tasks from Project 1...
+Total tasks found: 3
+
+Task ID: 86d2yyf8x
+  Name: ‎Task 2
+  URL: https://app.clickup.com/t/86d2yyf8x
+  Status: to do
+  Custom Fields:
+    - Automation : 
+
+Task ID: 86d2yyf8v
+  Name: Task 3
+  URL: https://app.clickup.com/t/86d2yyf8v
+  Status: to do
+  Custom Fields:
+    - Automation : 
+
+Task ID: 86d2yyf8w
+  Name: Login
+  URL: https://app.clickup.com/t/86d2yyf8w
+  Status: to do
+  Custom Fields:
+    - Automation : 0
+
