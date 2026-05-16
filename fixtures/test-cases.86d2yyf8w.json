@@ -1,0 +1,52 @@
+{
+  "taskId": "86d2yyf8w",
+  "appName": "Sauce Demo Login",
+  "cases": [
+    {
+      "id": "TC001",
+      "title": "TC001 - Successful Login with Valid Credentials",
+      "type": "success",
+      "username": "standard_user",
+      "password": "secret_sauce",
+      "expectInventoryCount": 6
+    },
+    {
+      "id": "TC002",
+      "title": "TC002 - Login with Invalid Username",
+      "type": "auth_error",
+      "username": "invalid_user",
+      "password": "secret_sauce",
+      "errorContains": "do not match any user in this",
+      "expectFieldErrors": true
+    },
+    {
+      "id": "TC003",
+      "title": "TC003 - Login with Invalid Password",
+      "type": "auth_error",
+      "username": "standard_user",
+      "password": "wrong_password",
+      "errorContains": "do not match any user in this",
+      "expectFieldErrors": true
+    },
+    {
+      "id": "TC004",
+      "title": "TC004 - Login with Locked Out Account",
+      "type": "locked_out",
+      "username": "locked_out_user",
+      "password": "secret_sauce",
+      "errorContains": "Sorry, this user has been locked out"
+    },
+    {
+      "id": "TC005",
+      "title": "TC005 - Login with Empty Username Field",
+      "type": "empty_username",
+      "password": "secret_sauce"
+    },
+    {
+      "id": "TC006",
+      "title": "TC006 - Login with Empty Password Field",
+      "type": "empty_password",
+      "username": "standard_user"
+    }
+  ]
+}

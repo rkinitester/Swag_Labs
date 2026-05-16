@@ -1,0 +1,61 @@
+# Full pipeline: fetch ClickUp task → generated/test-cases.json → Playwright.
+# Configure secrets: CLICKUP_API_TOKEN, CLICKUP_LIST_ID (Settings → Secrets and variables → Actions).
+
+name: ClickUp to Playwright
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: Optional ClickUp task id (e.g. 86d2yyf8w)
+        required: false
+        type: string
+      automation_index:
+        description: Automation dropdown index (0–3). Default 2 = Reviewed
+        required: false
+        default: '2'
+        type: string
+
+jobs:
+  e2e:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pull task from ClickUp and generate artifacts
+        env:
+          CLICKUP_API_TOKEN: ${{ secrets.CLICKUP_API_TOKEN }}
+          CLICKUP_LIST_ID: ${{ secrets.CLICKUP_LIST_ID }}
+          CLICKUP_TASK_ID: ${{ github.event.inputs.task_id }}
+          CLICKUP_AUTOMATION_INDEX: ${{ github.event.inputs.automation_index }}
+        run: node scripts/clickup-workflow.mjs
+
+      - name: Upload generated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: clickup-generated
+          path: generated/
+          retention-days: 14
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Playwright (reads generated/test-cases.json when present)
+        run: npx playwright test tests/86d2yyf8w/login.spec.ts
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30

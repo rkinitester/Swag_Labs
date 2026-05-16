@@ -6,6 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:login": "playwright test tests/86d2yyf8w",
+    "workflow:clickup": "node scripts/clickup-workflow.mjs",
+    "workflow:full": "node scripts/clickup-workflow.mjs && playwright test tests/86d2yyf8w/login.spec.ts",
     "testplan-agent": "npx ts-node testplan-agent.ts",
     "build": "tsc"
   },
