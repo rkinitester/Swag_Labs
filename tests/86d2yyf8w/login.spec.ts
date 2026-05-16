@@ -24,8 +24,8 @@ interface TestCasesFile {
 
 function loadTestCases(): TestCasesFile {
   const explicit = process.env.TEST_CASES_FILE;
-  const generated = path.resolve(process.cwd(), 'generated/test-cases.json');
-  const defaultFixture = path.resolve(process.cwd(), 'fixtures/test-cases.86d2yyf8w.json');
+  const generated = path.resolve(process.cwd(), 'Agents/generated/test-cases.json');
+  const defaultFixture = path.resolve(process.cwd(), 'Agents/fixtures/test-cases.86d2yyf8w.json');
   let filePath: string;
   if (explicit) {
     filePath = path.isAbsolute(explicit) ? explicit : path.resolve(process.cwd(), explicit);

@@ -21,5 +21,5 @@ update_clickup_automation_v2.ps1
 update_clickup_automation_v3.ps1
 testplan-agent.ts
 
-# Pipeline output (ClickUp → JSON); re-created in CI or via npm run workflow:clickup
-/generated/
+# Agent pipeline output (READ / TEST-PLAN / TEST-GEN)
+/Agents/generated/

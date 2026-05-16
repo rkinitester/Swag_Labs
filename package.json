@@ -6,8 +6,11 @@
   "scripts": {
     "test": "playwright test",
     "test:login": "playwright test tests/86d2yyf8w",
-    "workflow:clickup": "node scripts/clickup-workflow.mjs",
-    "workflow:full": "node scripts/clickup-workflow.mjs && playwright test tests/86d2yyf8w/login.spec.ts",
+    "test:workflow-e2e": "playwright test tests/86d2yyf8w/login.spec.ts",
+    "agent:read": "node Agents/READ-Agent.mjs",
+    "agent:test-plan": "node Agents/TEST-PLAN-Agent.mjs",
+    "agent:test-gen": "node Agents/TEST-GEN-Agent.mjs",
+    "agent:pipeline": "node Agents/run-pipeline.mjs",
     "testplan-agent": "npx ts-node testplan-agent.ts",
     "build": "tsc"
   },

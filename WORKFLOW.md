@@ -1,86 +1,59 @@
-# End-to-end workflow: ClickUp → test plan → Playwright
+# Automation pipeline (ClickUp → Playwright)
 
-This repo supports a **repeatable pipeline** you can run **locally** or on **GitHub Actions**:
+Pipeline scripts live in **`Agents/`** (see [Agents/README.md](Agents/README.md)).
 
-1. **Pull** the right task from ClickUp (user story + metadata).
-2. **Resolve** which **JSON test matrix** to use (per task id).
-3. **Run** Playwright tests that read that JSON (**single source of truth** for scenarios).
+Run the full chain from the repo root:
 
-Fully **automatic “any user story → code”** generation (without a maintained mapping or AI) is not reliable; the maintainable pattern is: **new task → add a fixture JSON + optional mapper** (minutes of work), then the same CI job runs forever.
+```bash
+npm run agent:pipeline
+```
 
----
-
-## What runs in each step
-
-| Step | Mechanism |
-|------|-----------|
-| Pull user story | `scripts/clickup-workflow.mjs` → `generated/user-story.txt`, `generated/clickup-task.json` |
-| “Test plan” for automation | Committed JSON under `fixtures/test-cases.<taskId>.json` (export from Excel / ClickUp is optional) |
-| Select plan for task | `TASK_FIXTURE_MAP` in `scripts/clickup-workflow.mjs` |
-| Generate & run tests | `tests/86d2yyf8w/login.spec.ts` reads `TEST_CASES_FILE` (default: `fixtures/test-cases.86d2yyf8w.json`) |
+This runs **READ-Agent** → **TEST-PLAN-Agent** → **TEST-GEN-Agent**.
 
 ---
 
-## Local: one command after secrets
+## Agents (short)
 
-Set environment variables (PowerShell example):
+| Agent | Role |
+|--------|------|
+| **READ-Agent** | Pull user story from ClickUp, write `clickup-task.json`, `user-story.txt`, `analysis.json`. |
+| **TEST-PLAN-Agent** | Build `test-cases.json` + summary; set ClickUp **Automation** → **TestPlan Ready**. |
+| **TEST-GEN-Agent** | Run Playwright; on pass set **Automation** → **Tests Generated**. |
+
+Outputs: **`Agents/generated/`** (gitignored).
+
+---
+
+## Environment variables
 
 ```powershell
-$env:CLICKUP_API_TOKEN = "pk_..."   # ClickUp personal token
+$env:CLICKUP_API_TOKEN = "pk_..."
 $env:CLICKUP_LIST_ID   = "901614899890"
-# Optional: pin one task
-$env:CLICKUP_TASK_ID  = "86d2yyf8w"
-# Optional: Automation dropdown index (0 Need TestPlan … 3 Tests Generated). Default 2 = Reviewed
-$env:CLICKUP_AUTOMATION_INDEX = "2"
+$env:CLICKUP_TASK_ID   = "86d2yyf8w"   # optional
+# When picking a task from the list: 0 Need TestPlan … 3 Tests Generated (default 0)
+$env:CLICKUP_AUTOMATION_INDEX = "0"
+# If `clickup-task.json` has no custom_fields (local stub), set field UUID:
+# $env:CLICKUP_AUTOMATION_FIELD_ID = "9b4ff788-..."
 ```
 
-Then:
+Individual steps: `npm run agent:read`, `npm run agent:test-plan`, `npm run agent:test-gen`.
 
-```powershell
-npm ci
-npm run workflow:clickup
-$env:TEST_CASES_FILE = "generated/test-cases.json"
-npx playwright test tests/86d2yyf8w/login.spec.ts
-```
+Skip ClickUp status updates: `$env:SKIP_CLICKUP_AUTOMATION_UPDATE = "1"`.
 
-Without ClickUp env (local only), `workflow:clickup` still writes `generated/test-cases.json` from the **committed fixture** so you can run tests.
+---
+
+## Playwright data file
+
+`tests/86d2yyf8w/login.spec.ts` reads, in order: `TEST_CASES_FILE`, then `Agents/generated/test-cases.json`, then `Agents/fixtures/test-cases.86d2yyf8w.json`.
 
 ---
 
 ## GitHub Actions
 
-Workflow: **`.github/workflows/e2e-from-clickup.yml`** (`workflow_dispatch`).
-
-### Required repository secrets
-
-| Secret | Meaning |
-|--------|---------|
-| `CLICKUP_API_TOKEN` | Same as ClickUp personal API token |
-| `CLICKUP_LIST_ID` | List id that contains your tasks |
-
-Optional manual input: **task id** to avoid ambiguity.
-
-After deploy, open **Actions → “ClickUp to Playwright” → Run workflow**.
-
----
-
-## Adding a new ClickUp task / application
-
-1. Add `fixtures/test-cases.<newTaskId>.json` using the same shape as `fixtures/test-cases.86d2yyf8w.json`.
-2. Register it in `TASK_FIXTURE_MAP` inside `scripts/clickup-workflow.mjs`.
-3. Add or extend a Playwright spec that understands your case `type` values (or reuse the same `login.spec.ts` pattern for another folder).
-
-For **different flows** (e.g. checkout), add `tests/<taskId>/checkout.spec.ts` and point the fixture `type` values to what that file expects—or keep one spec file per feature area.
-
----
-
-## Optional: Excel or ClickUp as “test plan master”
-
-- **Excel**: keep generating sheets as today; export or script-copy rows into `fixtures/test-cases.<id>.json` (or add a small `node scripts/xlsx-to-json.mjs` using `xlsx`).
-- **ClickUp**: store scenarios in task description or custom fields and extend `clickup-workflow.mjs` to emit JSON instead of copying a static fixture (more code, same pattern).
+**Actions → “ClickUp to Playwright”** runs `npm run agent:pipeline` with secrets (see [Agents/README.md](Agents/README.md)).
 
 ---
 
 ## Security
 
-Never commit API tokens. Use GitHub **Secrets** and local env vars only. Scripts under `.gitignore` that still contain old keys should be rotated in ClickUp.
+Never commit API tokens. Use GitHub **Secrets** and local environment variables only.

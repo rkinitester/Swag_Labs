@@ -1,0 +1,3 @@
+(no ClickUp env)
+Task ID: 86d2yyf8w (fixture fallback)
+Using committed fixture for local runs without ClickUp credentials.

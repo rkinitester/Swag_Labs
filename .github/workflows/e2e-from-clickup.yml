@@ -1,5 +1,5 @@
-# Full pipeline: fetch ClickUp task → generated/test-cases.json → Playwright.
-# Configure secrets: CLICKUP_API_TOKEN, CLICKUP_LIST_ID (Settings → Secrets and variables → Actions).
+# Agents pipeline: READ-Agent → TEST-PLAN-Agent → TEST-GEN-Agent
+# Secrets: CLICKUP_API_TOKEN, CLICKUP_LIST_ID
 
 name: ClickUp to Playwright
 
@@ -11,9 +11,9 @@ on:
         required: false
         type: string
       automation_index:
-        description: Automation dropdown index (0–3). Default 2 = Reviewed
+        description: Automation dropdown index when selecting task (0–3). Default 0 = Need TestPlan
         required: false
-        default: '2'
+        default: '0'
         type: string
 
 jobs:
@@ -31,26 +31,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Pull task from ClickUp and generate artifacts
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run Agents pipeline
         env:
           CLICKUP_API_TOKEN: ${{ secrets.CLICKUP_API_TOKEN }}
           CLICKUP_LIST_ID: ${{ secrets.CLICKUP_LIST_ID }}
           CLICKUP_TASK_ID: ${{ github.event.inputs.task_id }}
           CLICKUP_AUTOMATION_INDEX: ${{ github.event.inputs.automation_index }}
-        run: node scripts/clickup-workflow.mjs
+        run: npm run agent:pipeline
 
-      - name: Upload generated artifacts
+      - name: Upload Agents/generated artifacts
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: clickup-generated
-          path: generated/
+          path: Agents/generated/
           retention-days: 14
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
-      - name: Run Playwright (reads generated/test-cases.json when present)
-        run: npx playwright test tests/86d2yyf8w/login.spec.ts
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
